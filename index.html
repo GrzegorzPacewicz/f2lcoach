@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#14161C" />
+  <title>F2L Coach</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">F2L Coach</div>
+    <div class="session-bar">
+      <label for="session-select" class="sr-only">Sesja</label>
+      <select id="session-select" title="Sesja"></select>
+      <button type="button" class="btn" id="btn-new-session" title="Nowa sesja">Nowa</button>
+      <button type="button" class="btn" id="btn-rename-session" title="Zmień nazwę sesji">Zmień nazwę</button>
+      <button type="button" class="btn" id="btn-delete-session" title="Usuń sesję">Usuń</button>
+      <button type="button" class="btn" id="btn-export" title="Eksport sesji do Excela">Eksport</button>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-primary" id="btn-student" title="Okno ze scramblem dla ucznia (do OBS)">Okno ucznia</button>
+      <button type="button" class="btn" id="btn-help" title="Pomoc">?</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Lewa kolumna: statystyki sesji -->
+    <aside class="panel" id="left">
+      <h2>Statystyki <span class="mode-tag" id="stats-mode"></span></h2>
+      <table class="tbl" id="summary"></table>
+      <table class="tbl" id="aos"></table>
+      <div class="list-wrap">
+        <table class="tbl list" id="solves"></table>
+      </div>
+    </aside>
+
+    <!-- Środek: scramble, timer, etapy -->
+    <section class="panel center" id="center">
+      <div class="controls">
+        <div class="segmented" id="mode">
+          <button type="button" data-mode="cross">Cross</button>
+          <button type="button" data-mode="f2l">F2L</button>
+        </div>
+        <div class="segmented" id="kind" title="Krótki: od ułożonego krzyża (Cross) albo F2L (F2L)">
+          <button type="button" data-short="on">Krótki</button>
+          <button type="button" data-short="off">Pełny</button>
+        </div>
+        <div class="len">
+          <span class="muted">Długość krzyża</span>
+          <div class="segmented" id="len"></div>
+        </div>
+      </div>
+
+      <div class="scramble" id="scramble"></div>
+      <div class="scramble-sub">
+        <span class="muted" id="start-hint"></span>
+        <label class="check"><input type="checkbox" id="show-opt" checked /> Optimum</label>
+        <button type="button" class="link" id="btn-next" title="Nowy scramble (N)">Nowy scramble (N)</button>
+      </div>
+      <div class="opt" id="opt"></div>
+
+      <div class="timer" id="timer">0.00</div>
+
+      <table class="tbl stages" id="current"></table>
+
+      <div class="penalty hidden" id="penalty">
+        <button type="button" class="btn" data-pen="0">OK <kbd>O</kbd></button>
+        <button type="button" class="btn" data-pen="2">+2 <kbd>2</kbd></button>
+        <button type="button" class="btn" data-pen="dnf">DNF <kbd>D</kbd></button>
+        <button type="button" class="btn btn-danger" data-delete>Usuń <kbd>Del</kbd></button>
+      </div>
+
+      <p class="keys muted"><kbd>Spacja</kbd> start / koniec etapu · <kbd>Enter</kbd> koniec ułożenia · <kbd>Esc</kbd> przerwij bez zapisu</p>
+    </section>
+
+    <!-- Prawa kolumna: etapy -->
+    <aside class="panel" id="right">
+      <h2>Etapy</h2>
+      <table class="tbl" id="stages"></table>
+      <h2>Sumy</h2>
+      <table class="tbl" id="sums"></table>
+    </aside>
+  </main>
+
+  <!-- Ułożenie z listy -->
+  <div class="modal" id="solve-modal" role="dialog" aria-modal="true" aria-labelledby="solve-title">
+    <div class="modal-box">
+      <h3 id="solve-title"></h3>
+      <p class="mono muted" id="solve-scramble"></p>
+      <table class="tbl" id="solve-splits"></table>
+      <div class="row">
+        <button type="button" class="btn" data-pen="0">OK</button>
+        <button type="button" class="btn" data-pen="2">+2</button>
+        <button type="button" class="btn" data-pen="dnf">DNF</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-danger" data-delete>Usuń ułożenie</button>
+        <button type="button" class="btn" data-close>Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pomoc -->
+  <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box wide">
+      <h3 id="help-title">Pomoc</h3>
+      <p><strong>Tryby.</strong> <em>Cross</em> — mierzysz sam krzyż. <em>F2L</em> — etapy: cross, 1., 2., 3. i 4. para.</p>
+      <p><strong>Klawiatura.</strong> <kbd>Spacja</kbd> startuje czas, potem kończy kolejne etapy (w F2L spacja po 4. parze kończy ułożenie).
+        <kbd>Enter</kbd> kończy ułożenie od razu (bieżący etap jest ostatni). <kbd>Esc</kbd> przerywa bez zapisu.
+        Po ułożeniu: <kbd>O</kbd> OK, <kbd>2</kbd> +2, <kbd>D</kbd> DNF, <kbd>Del</kbd> usuń. <kbd>N</kbd> — nowy scramble.</p>
+      <p><strong>Scramble.</strong> Kostka: żółty na górze, zielony z przodu, biały krzyż na dole.
+        <em>Krótki</em> — miesza tylko to, co trzeba: w trybie Cross zaczyna od ułożonego krzyża, w F2L od ułożonego F2L (uczeń kończy F2L i od razu miesza dalej).
+        <em>Pełny</em> — zwykły scramble z ułożonej kostki. <em>Długość krzyża</em> — długość optymalnego krzyża (pierwsza liczba: ta lub krótsza).</p>
+      <p><strong>Optimum</strong> (optymalny krzyż, w F2L także XCross) widzisz tylko Ty.</p>
+      <p><strong>Okno ucznia</strong> — osobne okno z samym scramblem; w OBS dodaj je jako „Przechwytywanie okna”. Zmienia się razem ze scramblem.</p>
+      <p><strong>Statystyki.</strong> Średnie według WCA (ao5/ao12 bez najlepszego i najgorszego, 2 DNF = DNF). Etapy i sumy liczone z ułożeń bez DNF; jeśli ułożenie skończyłeś Enterem wcześniej, jego ostatni etap nie wchodzi do statystyk etapów.</p>
+      <p><strong>Sesje</strong> — np. jedna na ucznia albo na trening. Dane zostają w tej przeglądarce; <em>Eksport</em> zapisuje sesję do Excela.</p>
+      <div class="row"><span class="muted version" style="margin-right:auto">v1.0 | 2026-12-08</span><button type="button" class="btn" data-close>Zamknij</button></div>
+    </div>
+  </div>
+
+  <script src="js/lib/min2phase.js?v=1"></script>
+  <script src="js/scrambler.js?v=1"></script>
+  <script src="js/db.js?v=1"></script>
+  <script src="js/stats.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
