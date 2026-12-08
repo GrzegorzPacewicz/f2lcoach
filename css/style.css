@@ -1,19 +1,19 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --bg: #14161C;
-    --bg-2: #1E212B;
-    --card: #2A2E3A;
-    --card-hover: #363b4a;
-    --accent: #5B8CFF;
-    --accent-on: #020a1f;
-    --text: #E8E9ED;
-    --muted: #a0a6b8;
-    --good: #4ADE80;
-    --bad: #F87171;
-    --pb: #7BA3FF;
-    --border: #333847;
-    --focus: 0 0 0 3px rgba(91, 140, 255, 0.5);
+    --bg: #F5F6FA;
+    --bg-2: #FFFFFF;
+    --card: #E9ECF3;
+    --card-hover: #DDE2EC;
+    --accent: #2F5BD3;
+    --accent-on: #FFFFFF;
+    --text: #1A1D26;
+    --muted: #5B6275;
+    --good: #15803D;
+    --bad: #DC2626;
+    --pb: #2F5BD3;
+    --border: #D5DAE4;
+    --focus: 0 0 0 3px rgba(47, 91, 211, 0.35);
 }
 
 html, body { height: 100%; }
@@ -60,7 +60,7 @@ select {
 .btn:hover { background: var(--card-hover); }
 .btn:focus-visible, select:focus-visible, .segmented button:focus-visible, .link:focus-visible { outline: none; box-shadow: var(--focus); }
 .btn-primary { background: var(--accent); color: var(--accent-on); font-weight: 600; }
-.btn-primary:hover { background: #7BA3FF; }
+.btn-primary:hover { background: #3D6AE6; }
 .btn-danger { color: var(--bad); }
 .btn.active { border-color: var(--accent); color: var(--accent); }
 .btn[data-pen="dnf"].active { border-color: var(--bad); color: var(--bad); }
@@ -137,7 +137,7 @@ body.timing .panel:not(.center), body.timing .controls, body.timing .scramble-su
 
 /* ---------- Modale ---------- */
 .modal {
-    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
+    display: none; position: fixed; inset: 0; background: rgba(20, 22, 28, 0.45);
     align-items: center; justify-content: center; z-index: 10;
 }
 .modal.open { display: flex; }

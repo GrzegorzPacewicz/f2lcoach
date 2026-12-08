@@ -21,5 +21,8 @@ npx serve .
 
 ## Changelog
 
+### v1.1 (2026-12-08)
+- Jasne tło (widok trenera i okno ucznia; okno ucznia: klik = ciemne tło)
+
 ### v1.0 (2026-12-08)
 - Pierwsza wersja

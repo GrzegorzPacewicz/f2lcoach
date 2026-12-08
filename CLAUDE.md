@@ -8,7 +8,7 @@ Aplikacja dla trenera (komputer, klawiatura): pomiar etapów krzyża i F2L uczni
 
 ## Struktura
 - `index.html` — widok trenera (3 kolumny: statystyki sesji / scramble + timer + etapy / statystyki etapów), modal ułożenia, modal pomocy
-- `student.html` — okno ucznia: sam scramble, czcionka dopasowana do okna, klik = jasne/ciemne tło (`localStorage studentLight`); dane z `BroadcastChannel('f2lcoach')` i `localStorage studentScramble`
+- `student.html` — okno ucznia: sam scramble, czcionka dopasowana do okna, jasne tło, klik = ciemne (`localStorage studentDark`); dane z `BroadcastChannel('f2lcoach')` i `localStorage studentScramble`
 - `js/scrambler.js` — kopia z cfopdriller (warianty `c0` = Cross, `cf` = F2L; `generate(v, want, short)`), dodatkowo `hint.xcross` dla `cf`. Zmiany w solverze przenosić między repo
 - `js/lib/min2phase.js` — solver (cs0x7f, MIT)
 - `js/db.js` — IndexedDB `f2lcoach`: `sessions` {id, name, created, lastUsed}, `solves` {id, sessionId, mode, scramble, short, splits[], penalty, date, opt, xopt} (indeks `sessionId`)
