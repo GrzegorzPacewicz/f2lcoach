@@ -1,15 +1,15 @@
 // Service Worker: network-first, cache jako zapas offline
-const CACHE_NAME = 'f2lcoach-v2';
+const CACHE_NAME = 'f2lcoach-v3';
 const ASSETS = [
     '/',
     '/index.html',
     '/student.html',
-    '/css/style.css?v=2',
+    '/css/style.css?v=3',
     '/js/lib/min2phase.js?v=1',
     '/js/scrambler.js?v=1',
     '/js/db.js?v=1',
-    '/js/stats.js?v=1',
-    '/js/app.js?v=1',
+    '/js/stats.js?v=2',
+    '/js/app.js?v=2',
     '/manifest.json',
     '/icons/icon.svg',
 ];

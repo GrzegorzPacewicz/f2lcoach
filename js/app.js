@@ -8,10 +8,11 @@
     };
 
     // ---------- Ustawienia ----------
-    const mode = () => (LS.get('mode', 'f2l') === 'cross' ? 'cross' : 'f2l');
+    const mode = () => { const m = LS.get('mode', 'f2l'); return m === 'cross' || m === 'pairs' ? m : 'f2l'; };
     const shortOn = () => LS.get('short', 'on') === 'on';
     const want = () => Number(LS.get('len', '0')) || 0;
-    const variant = () => (mode() === 'cross' ? 'c0' : 'cf');
+    // Pary: wariant `cross` ze scramblera — krzyż ułożony, sloty pomieszane (pełny scramble, bez długości i optimum)
+    const variant = () => (mode() === 'cross' ? 'c0' : mode() === 'pairs' ? 'cross' : 'cf');
 
     // ---------- Stan ----------
     let sessionId = null;
@@ -32,16 +33,18 @@
 
     // ---------- Scramble ----------
     function newScramble() {
-        current = Scrambler.generate(variant(), want(), shortOn());
+        current = mode() === 'pairs' ? Scrambler.generate(variant()) : Scrambler.generate(variant(), want(), shortOn());
         renderScramble();
         publish();
     }
 
     function renderScramble() {
         el('scramble').textContent = current.scramble;
-        el('start-hint').textContent = current.short
-            ? `Start: ułożony ${current.from === 'f2l' ? 'F2L' : 'krzyż'}`
-            : 'Start: ułożona kostka';
+        el('start-hint').textContent = mode() === 'pairs'
+            ? 'Start: ułożona kostka · po scramblu krzyż ułożony'
+            : current.short
+                ? `Start: ułożony ${current.from === 'f2l' ? 'F2L' : 'krzyż'}`
+                : 'Start: ułożona kostka';
         renderOpt();
     }
 
@@ -60,7 +63,11 @@
         const lens = Scrambler.LENGTHS.cross;
         el('len').innerHTML = [0, ...lens].map((n, i) =>
             `<button type="button" data-len="${n}" class="${n === want() ? 'active' : ''}">${n === 0 ? 'Losowa' : i === 1 ? `≤${n}` : n}</button>`).join('');
-        el('stats-mode').textContent = mode() === 'cross' ? 'Cross' : 'F2L';
+        el('stats-mode').textContent = S.MODE_LABEL[mode()];
+        const pairs = mode() === 'pairs';
+        el('kind').classList.toggle('hidden', pairs);
+        document.querySelector('.len').classList.toggle('hidden', pairs);
+        el('opt-check').classList.toggle('hidden', pairs);
     }
 
     // ---------- Timer ----------
@@ -234,8 +241,10 @@
                     <td>${S.fmt(S.avgAt(v, v.length - 1, 5, true))}</td><td class="pb">${S.fmt(S.best(v))}</td></tr>`;
             }).join('');
 
-        if (mode() === 'f2l') {
-            const sums = [['Cross + 1. para', 1], ['Cross + 2 pary', 2], ['Cross + 3 pary', 3], ['F2L', 4]];
+        if (mode() !== 'cross') {
+            const sums = mode() === 'f2l'
+                ? [['Cross + 1. para', 1], ['Cross + 2 pary', 2], ['Cross + 3 pary', 3], ['F2L', 4]]
+                : [['2 pary', 1], ['3 pary', 2], ['F2L', 3]];
             el('sums').innerHTML = `<tr><th></th><th>Ostatni</th><th>Średnia</th><th>ao5</th><th>Najlepszy</th></tr>` +
                 sums.map(([n, k]) => {
                     const v = S.sumTimes(solves, k);
@@ -255,14 +264,32 @@
         const s = (await DB.getSolves(sessionId)).find(x => x.id === id);
         if (!s) return;
         modalSolveId = id;
-        el('solve-title').textContent = `${S.fmtSolve(s)} · ${new Date(s.date).toLocaleString('pl-PL')}`;
-        el('solve-scramble').textContent = s.scramble + (s.short ? ' (krótki)' : '');
-        const names = S.STAGES[s.mode];
-        el('solve-splits').innerHTML = s.splits.map((v, i) => `<tr><th>${names[i] || 'Etap ' + (i + 1)}</th><td>${v.toFixed(2)}</td></tr>`).join('') +
-            (s.opt ? `<tr><th>Optimum krzyża</th><td>${s.opt}</td></tr>` : '') +
-            (s.xopt ? `<tr><th>Optimum XCross</th><td>${s.xopt}</td></tr>` : '');
+        el('solve-scramble').textContent = `${S.MODE_LABEL[s.mode]} · ${s.scramble}${s.short ? ' (krótki)' : ''}`;
+        renderSolveSplits(s);
         el('solve-modal').querySelectorAll('[data-pen]').forEach(b => b.classList.toggle('active', String(s.penalty || 0) === b.dataset.pen));
         el('solve-modal').classList.add('open');
+    }
+
+    function renderSolveSplits(s) {
+        el('solve-title').textContent = `${S.fmtSolve(s)} · ${new Date(s.date).toLocaleString('pl-PL')}`;
+        const names = S.STAGES[s.mode];
+        el('solve-splits').innerHTML = s.splits.map((v, i) => `<tr><th>${names[i] || 'Etap ' + (i + 1)}</th>
+            <td class="adj"><button type="button" class="btn btn-sm" data-adj="${i}" data-d="-0.1" title="−0,1 s">−0,1</button>
+            <span class="adj-v">${v.toFixed(2)}</span>
+            <button type="button" class="btn btn-sm" data-adj="${i}" data-d="0.1" title="+0,1 s">+0,1</button></td></tr>`).join('') +
+            (s.opt ? `<tr><th>Optimum krzyża</th><td>${s.opt}</td></tr>` : '') +
+            (s.xopt ? `<tr><th>Optimum XCross</th><td>${s.xopt}</td></tr>` : '');
+    }
+
+    // Korekta etapu ±0,1 s (etapy niezależnie, czas łączny to suma)
+    async function adjustSplit(id, i, d) {
+        const s = (await DB.getSolves(sessionId)).find(x => x.id === id);
+        if (!s || s.splits[i] === undefined) return;
+        s.splits[i] = Math.max(0, Math.round((s.splits[i] + d) * 1000) / 1000);
+        await DB.putSolve(s);
+        renderSolveSplits(s);
+        if (id === lastSolveId && state === 'done') { splits = s.splits.slice(); renderCurrent(); setTimer(S.fmtSolve(s), 'done'); }
+        await renderStats();
     }
     const closeModals = () => document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
     const modalOpen = () => !!document.querySelector('.modal.open');
@@ -285,9 +312,10 @@
         const all = await DB.getSolves(sessionId);
         const head = ['#', 'Tryb', 'Data', 'Czas', 'Kara', 'Cross', '1. para', '2. para', '3. para', '4. para', 'Opt. krzyż', 'Opt. XCross', 'Scramble', 'Krótki'];
         const rows = all.map((s, i) => {
-            const sp = [0, 1, 2, 3, 4].map(k => (s.splits[k] !== undefined ? Number(s.splits[k].toFixed(2)) : ''));
+            const cols = s.mode === 'pairs' ? [null, ...s.splits] : s.splits;   // Pary: kolumna Cross pusta
+            const sp = [0, 1, 2, 3, 4].map(k => (cols[k] !== undefined && cols[k] !== null ? Number(cols[k].toFixed(2)) : ''));
             const t = S.eff(s);
-            return [i + 1, s.mode === 'cross' ? 'Cross' : 'F2L', new Date(s.date).toLocaleString('pl-PL'),
+            return [i + 1, S.MODE_LABEL[s.mode], new Date(s.date).toLocaleString('pl-PL'),
                 t === Infinity ? 'DNF' : Number(t.toFixed(2)), s.penalty === 'dnf' ? 'DNF' : s.penalty === 2 ? '+2' : '',
                 ...sp, s.opt ?? '', s.xopt ?? '', s.scramble, s.short ? 'tak' : 'nie'];
         });
@@ -379,6 +407,8 @@
     });
     el('solve-modal').addEventListener('click', async e => {
         if (e.target.id === 'solve-modal' || e.target.closest('[data-close]')) { closeModals(); return; }
+        const a = e.target.closest('[data-adj]');
+        if (a && modalSolveId) { adjustSplit(modalSolveId, Number(a.dataset.adj), Number(a.dataset.d)); return; }
         const b = e.target.closest('[data-pen]');
         if (b && modalSolveId) {
             const s = await setPenalty(modalSolveId, b.dataset.pen);

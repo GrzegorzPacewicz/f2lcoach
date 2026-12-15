@@ -3,7 +3,9 @@ const Stats = (() => {
     const STAGES = {
         cross: ['Cross'],
         f2l: ['Cross', '1. para', '2. para', '3. para', '4. para'],
+        pairs: ['1. para', '2. para', '3. para', '4. para'],
     };
+    const MODE_LABEL = { cross: 'Cross', f2l: 'F2L', pairs: 'Pary' };
 
     const raw = s => s.splits.reduce((a, b) => a + b, 0);
     const eff = s => (s.penalty === 'dnf' ? Infinity : raw(s) + (s.penalty === 2 ? 2 : 0));
@@ -45,7 +47,7 @@ const Stats = (() => {
             .map(s => s.splits.slice(0, upTo + 1).reduce((a, b) => a + b, 0));
     }
 
-    return { STAGES, raw, eff, complete, fmt, fmtSolve, mean, best, sd, avgAt, rolling, stageTimes, sumTimes };
+    return { STAGES, MODE_LABEL, raw, eff, complete, fmt, fmtSolve, mean, best, sd, avgAt, rolling, stageTimes, sumTimes };
 })();
 
 if (typeof module !== 'undefined') module.exports = Stats;

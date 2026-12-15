@@ -13,10 +13,10 @@ Aplikacja dla trenera (komputer, klawiatura): pomiar etapów krzyża i F2L uczni
 - `js/lib/min2phase.js` — solver (cs0x7f, MIT)
 - `js/db.js` — IndexedDB `f2lcoach`: `sessions` {id, name, created, lastUsed}, `solves` {id, sessionId, mode, scramble, short, splits[], penalty, date, opt, xopt} (indeks `sessionId`)
 - `js/stats.js` — `STAGES`, `eff` (kary, DNF = Infinity), średnie WCA, `stageTimes` / `sumTimes` (bez DNF; w ułożeniu zakończonym Enterem wcześniej ostatni zapisany etap pomijany)
-- `js/app.js` — stany `ready` → `timing` → `done`; Spacja start/split (w F2L 5. split kończy), Enter koniec, Esc przerwanie; po zakończeniu nowy scramble + publikacja do okna ucznia
+- `js/app.js` — korekta etapu ±0,1 s w modalu ułożenia (`adjustSplit`, etapy niezależnie); stany `ready` → `timing` → `done`; Spacja start/split (w F2L 5. split kończy), Enter koniec, Esc przerwanie; po zakończeniu nowy scramble + publikacja do okna ucznia
 
 ## Ustawienia (localStorage)
-`mode` (cross/f2l), `short` (on/off), `len` (0 = losowa), `showOpt`, `session`
+`mode` (cross/f2l/pairs — Pary: wariant `cross` scramblera, krzyż ułożony; w `solves.mode` też `pairs`, `splits` = 4 pary), `short` (on/off), `len` (0 = losowa), `showOpt`, `session`
 
 ## Trzymanie kostki
 Żółty U, zielony F, biały krzyż na dole
